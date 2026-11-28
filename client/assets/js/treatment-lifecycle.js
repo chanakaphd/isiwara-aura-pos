@@ -31,6 +31,8 @@ const TreatmentLifecycle = {
     },
 
     // Check whether a status transition is permitted
+        // Stores individual guest journey records
+    journeys: {},
     canTransition(currentStatus, nextStatus) {
 
         const allowedStatuses = this.TRANSITIONS[currentStatus];
@@ -73,6 +75,91 @@ const TreatmentLifecycle = {
             currentStatus: nextStatus,
             changedAt: new Date().toISOString()
         };
-    }
+    },
+
+    // Create a new guest journey
+    createJourney(bookingId, initialStatus = this.STATUS.CONFIRMED) {
+
+        if (!bookingId) {
+            return {
+                success: false,
+                message: "Booking ID is required."
+            };
+        }
+
+        if (!Object.values(this.STATUS).includes(initialStatus)) {
+            return {
+                success: false,
+                message: "Invalid initial status."
+            };
+        }
+
+        if (this.journeys[bookingId]) {
+            return {
+                success: false,
+                message: "Journey already exists for this booking."
+            };
+        }
+
+        const timestamp = new Date().toISOString();
+
+        const journey = {
+            bookingId: bookingId,
+            currentStatus: initialStatus,
+            createdAt: timestamp,
+            updatedAt: timestamp,
+
+            history: [
+                {
+                    status: initialStatus,
+                    timestamp: timestamp
+                }
+            ]
+        };
+
+        this.journeys[bookingId] = journey;
+
+        return {
+            success: true,
+            message: "Guest journey created successfully.",
+            journey: journey
+        };
+    },
+
+    // Update a guest journey and record its history
+    updateJourney(bookingId, nextStatus) {
+
+        const journey = this.journeys[bookingId];
+
+        if (!journey) {
+            return {
+                success: false,
+                message: "Journey not found."
+            };
+        }
+
+        const result = this.transition(
+            journey.currentStatus,
+            nextStatus
+        );
+
+        if (!result.success) {
+            return result;
+        }
+
+        journey.currentStatus = nextStatus;
+        journey.updatedAt = result.changedAt;
+
+        journey.history.push({
+            status: nextStatus,
+            timestamp: result.changedAt
+        });
+
+        return {
+            success: true,
+            message: "Guest journey updated successfully.",
+            journey: journey
+        };
+    },
 
 };

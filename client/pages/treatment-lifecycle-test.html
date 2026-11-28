@@ -33,6 +33,25 @@
             "Test 3 – PREPARING to IN_TREATMENT:",
             TreatmentLifecycle.transition("PREPARING", "IN_TREATMENT")
         );
+
+        // Test 4: Create a guest journey
+        console.log(
+            "Test 4 – Create Guest Journey:",
+            TreatmentLifecycle.createJourney("BK-001")
+        );
+
+        // Test 5: Update guest journey
+        console.log(
+            "Test 5 – Move guest to PREPARING:",
+            TreatmentLifecycle.updateJourney("BK-001", "PREPARING")
+        );
+
+        // Test 6: Check journey history
+        console.log(
+            "Test 6 – Guest Journey History:",
+            TreatmentLifecycle.journeys["BK-001"].history
+        );
+
     </script>
 
 </body>
