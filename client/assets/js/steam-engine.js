@@ -153,7 +153,115 @@ const SteamEngine = {
             message: "Group allocated successfully.",
             facility: facility
         };
-    }
+    },
 
+
+    // Release a steam facility after operator confirmation
+    releaseFacility(facilityId) {
+
+        const facility = this.facilities[facilityId];
+
+        if (!facility) {
+            return {
+                success: false,
+                message: "Invalid steam facility."
+            };
+        }
+
+        if (facility.status !== "IN_USE") {
+            return {
+                success: false,
+                message: "Facility is not currently in use."
+            };
+        }
+
+        const completedGroup = {
+            groupId: facility.groupId,
+            guestIds: [...facility.guests]
+        };
+
+        // Clear the facility
+        facility.status = "AVAILABLE";
+        facility.groupId = null;
+        facility.guests = [];
+        facility.startedAt = null;
+        facility.endsAt = null;
+
+        return {
+            success: true,
+            message: "Steam facility released successfully.",
+            facilityId: facilityId,
+            completedGroup: completedGroup
+        };
+    },
+
+    // Confirm completion of a steam session
+    completeSteam(facilityId) {
+
+        const facility = this.facilities[facilityId];
+
+        if (!facility || facility.status !== "IN_USE") {
+            return {
+                success: false,
+                message: "No active steam session found."
+            };
+        }
+
+        const result = this.releaseFacility(facilityId);
+
+        if (!result.success) {
+            return result;
+        }
+
+        // Process the waiting queue
+        const queueResult = this.processQueue();
+
+        return {
+            success: true,
+            message: "Steam completion confirmed by operator.",
+            completedGroup: result.completedGroup,
+            releasedFacility: facilityId,
+            queueResult: queueResult
+        };
+    },
+
+    // Allocate available facilities to waiting groups
+    processQueue() {
+
+        const allocations = [];
+
+        for (const facilityId of ["ALPHA", "BETA"]) {
+
+            if (this.queue.length === 0) {
+                break;
+            }
+
+            if (!this.isFacilityAvailable(facilityId)) {
+                continue;
+            }
+
+            const nextGroup = this.queue.shift();
+
+            const result = this.allocateGroup(
+                nextGroup.groupId,
+                nextGroup.guestIds,
+                facilityId
+            );
+
+            if (result.success) {
+                allocations.push(result);
+            } else {
+                // Restore the group to the front of the queue
+                this.queue.unshift(nextGroup);
+                break;
+            }
+        }
+
+        return {
+            success: true,
+            allocations: allocations,
+            waitingGroups: this.queue.length
+        };
+    },
 
 };
