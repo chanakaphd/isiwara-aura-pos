@@ -264,4 +264,71 @@ const SteamEngine = {
         };
     },
 
+    // Get remaining steam session time
+    getTimerInfo(facilityId) {
+
+        const facility = this.facilities[facilityId];
+
+        if (!facility) {
+            return {
+                success: false,
+                message: "Invalid steam facility."
+            };
+        }
+
+        if (facility.status !== "IN_USE" || !facility.endsAt) {
+            return {
+                success: false,
+                message: "No active steam session."
+            };
+        }
+
+        const remainingMilliseconds =
+            new Date(facility.endsAt).getTime() - Date.now();
+
+        const remainingSeconds = Math.max(
+            0,
+            Math.ceil(remainingMilliseconds / 1000)
+        );
+
+        const minutes = Math.floor(remainingSeconds / 60);
+        const seconds = remainingSeconds % 60;
+
+        return {
+            success: true,
+            facility: facility.name,
+            remainingSeconds: remainingSeconds,
+            displayTime:
+                String(minutes).padStart(2, "0") + ":" +
+                String(seconds).padStart(2, "0"),
+            status: remainingSeconds > 0
+                ? "RUNNING"
+                : "AWAITING_OPERATOR_CONFIRMATION"
+        };
+    },
+
+    // Check both steam facilities for completed timers
+    checkTimers() {
+
+        const alerts = [];
+
+        for (const facilityId of ["ALPHA", "BETA"]) {
+
+            const result = this.getTimerInfo(facilityId);
+
+            if (
+                result.success &&
+                result.status === "AWAITING_OPERATOR_CONFIRMATION"
+            ) {
+                alerts.push({
+                    facilityId: facilityId,
+                    facilityName: result.facility,
+                    message: "Steam session finished. Operator confirmation required."
+                });
+            }
+        }
+
+        return alerts;
+    },
+
 };
