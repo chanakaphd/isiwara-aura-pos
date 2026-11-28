@@ -1,0 +1,39 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Treatment Lifecycle Test</title>
+</head>
+<body>
+
+    <h1>Isiwara Aura – Treatment Lifecycle Test</h1>
+    <p>Open the browser console (F12) to view the test results.</p>
+
+    <script src="../assets/js/treatment-lifecycle.js"></script>
+
+    <script>
+        console.log("===== TREATMENT LIFECYCLE TEST =====");
+
+        // Test 1: Valid transition
+        console.log(
+            "Test 1 – CONFIRMED to PREPARING:",
+            TreatmentLifecycle.transition("CONFIRMED", "PREPARING")
+        );
+
+        // Test 2: Invalid transition
+        console.log(
+            "Test 2 – CONFIRMED to DEPARTED:",
+            TreatmentLifecycle.transition("CONFIRMED", "DEPARTED")
+        );
+
+        // Test 3: Valid transition to treatment
+        console.log(
+            "Test 3 – PREPARING to IN_TREATMENT:",
+            TreatmentLifecycle.transition("PREPARING", "IN_TREATMENT")
+        );
+    </script>
+
+</body>
+</html>
