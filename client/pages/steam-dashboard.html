@@ -1,0 +1,367 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Isiwara Aura - Steam Operations</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            margin: 0;
+            padding: 25px;
+            color: #263238;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        h1 {
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            color: #718096;
+            margin-bottom: 25px;
+        }
+
+        .facilities {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .facility {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.04);
+        }
+
+        .facility h2 {
+            margin-top: 0;
+        }
+
+        .timer {
+            font-size: 48px;
+            font-weight: bold;
+            margin: 20px 0;
+            color: #16834a;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 7px 12px;
+            border-radius: 20px;
+            background: #dcfce7;
+            color: #166534;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .warning {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .details {
+            color: #64748b;
+            margin: 15px 0;
+        }
+
+        button {
+            border: none;
+            background: #176b45;
+            color: white;
+            padding: 12px 18px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #125437;
+        }
+
+        button:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        .queue {
+            margin-top: 25px;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .queue-item {
+            padding: 14px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .empty {
+            color: #718096;
+        }
+
+        @media (max-width: 650px) {
+            .facilities {
+                grid-template-columns: 1fr;
+            }
+
+            body {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Steam Operations Dashboard</h1>
+    <p class="subtitle">
+        Isiwara Aura | Herbal Steam Management
+    </p>
+
+    <div class="facilities">
+
+        <div class="facility">
+            <h2>Steam Alpha</h2>
+            <span id="alphaStatus" class="status">AVAILABLE</span>
+
+            <div id="alphaTimer" class="timer">--:--</div>
+
+            <div id="alphaDetails" class="details">
+                No active group
+            </div>
+
+            <button id="alphaComplete"
+                    onclick="confirmSteamCompletion('ALPHA')"
+                    disabled>
+                Confirm Steam Completed
+            </button>
+        </div>
+
+        <div class="facility">
+            <h2>Steam Beta</h2>
+            <span id="betaStatus" class="status">AVAILABLE</span>
+
+            <div id="betaTimer" class="timer">--:--</div>
+
+            <div id="betaDetails" class="details">
+                No active group
+            </div>
+
+            <button id="betaComplete"
+                    onclick="confirmSteamCompletion('BETA')"
+                    disabled>
+                Confirm Steam Completed
+            </button>
+        </div>
+
+    </div>
+
+    <div class="queue">
+        <h2>Waiting Queue</h2>
+        <div id="queueList" class="empty">
+            No groups waiting.
+        </div>
+    </div>
+
+</div>
+
+<script src="../assets/js/steam-engine.js"></script>
+
+<script>
+
+    // DEMO DATA ONLY - not connected to Airtable
+    SteamEngine.allocateGroup(
+        "GROUP-A",
+        ["G001", "G002", "G003"],
+        "ALPHA"
+    );
+
+    SteamEngine.allocateGroup(
+        "GROUP-B",
+        ["G004", "G005"],
+        "BETA"
+    );
+
+    SteamEngine.allocateGroup(
+        "GROUP-C",
+        ["G006", "G007"]
+    );
+
+    // Update dashboard display
+    function updateDashboard() {
+
+        ["ALPHA", "BETA"].forEach(function(id) {
+
+            const facility = SteamEngine.facilities[id];
+            const timerInfo = SteamEngine.getTimerInfo(id);
+
+            const prefix = id.toLowerCase();
+
+            const statusElement =
+                document.getElementById(prefix + "Status");
+
+            const timerElement =
+                document.getElementById(prefix + "Timer");
+
+            const detailsElement =
+                document.getElementById(prefix + "Details");
+
+            const buttonElement =
+                document.getElementById(prefix + "Complete");
+
+            if (facility.status === "IN_USE") {
+
+                const expired =
+                    timerInfo.success &&
+                    timerInfo.status ===
+                    "AWAITING_OPERATOR_CONFIRMATION";
+
+                statusElement.textContent = expired
+                    ? "TIME FINISHED"
+                    : "IN USE";
+
+                statusElement.className = expired
+                    ? "status warning"
+                    : "status";
+
+                timerElement.textContent =
+                    timerInfo.success
+                        ? timerInfo.displayTime
+                        : "--:--";
+
+                timerElement.style.color =
+                    expired ? "#b45309" : "#16834a";
+
+                detailsElement.textContent =
+                    facility.groupId + " | " +
+                    facility.guests.length + " guests";
+
+                buttonElement.disabled = !expired;
+
+            } else {
+
+                statusElement.textContent = "AVAILABLE";
+                statusElement.className = "status";
+
+                timerElement.textContent = "--:--";
+                timerElement.style.color = "#16834a";
+
+                detailsElement.textContent =
+                    "No active group";
+
+                buttonElement.disabled = true;
+            }
+        });
+
+        // Display waiting groups
+        const queueElement =
+            document.getElementById("queueList");
+
+        if (SteamEngine.queue.length === 0) {
+
+            queueElement.textContent =
+                "No groups waiting.";
+
+        } else {
+
+            queueElement.innerHTML = "";
+
+            SteamEngine.queue.forEach(function(group) {
+
+                const item = document.createElement("div");
+
+                item.className = "queue-item";
+
+                item.textContent =
+                    group.groupId + " | " +
+                    group.guestIds.length +
+                    " guests | WAITING";
+
+                queueElement.appendChild(item);
+            });
+        }
+
+    }
+
+    // Operator confirms steam completion
+    function confirmSteamCompletion(facilityId) {
+
+        const confirmed = confirm(
+            "Confirm that the steam session has finished?"
+        );
+
+        if (!confirmed) return;
+
+        const result =
+            SteamEngine.completeSteam(facilityId);
+
+        if (result.success) {
+
+            alert("Steam completed. Facility released.");
+
+        } else {
+
+            alert(result.message);
+        }
+
+        updateDashboard();
+    }
+
+    // Refresh countdowns every second
+    updateDashboard();
+
+    setInterval(updateDashboard, 1000);
+
+    // Notify operator when timer reaches zero
+    const notifiedFacilities = new Set();
+
+    setInterval(function() {
+
+        const alerts = SteamEngine.checkTimers();
+
+        alerts.forEach(function(alertItem) {
+
+            if (!notifiedFacilities.has(alertItem.facilityId)) {
+
+                notifiedFacilities.add(alertItem.facilityId);
+
+                alert(
+                    alertItem.facilityName +
+                    ": Steam session finished. " +
+                    "Operator confirmation required."
+                );
+            }
+        });
+
+        ["ALPHA", "BETA"].forEach(function(id) {
+
+            const facility = SteamEngine.facilities[id];
+
+            if (facility.status === "AVAILABLE") {
+                notifiedFacilities.delete(id);
+            }
+        });
+
+    }, 1000);
+
+</script>
+
+</body>
+</html>
