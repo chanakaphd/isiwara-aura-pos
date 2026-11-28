@@ -52,6 +52,28 @@
             TreatmentLifecycle.journeys["BK-001"].history
         );
 
+        // Test 7: Treatment completed - steam required
+        TreatmentLifecycle.createJourney(
+            "BK-002",
+            "IN_TREATMENT"
+        );
+
+        console.log(
+            "Test 7 – Complete Treatment (Steam Required):",
+            TreatmentLifecycle.completeTreatment("BK-002", true)
+        );
+
+        // Test 8: Treatment completed - steam declined
+        TreatmentLifecycle.createJourney(
+            "BK-003",
+            "IN_TREATMENT"
+        );
+
+        console.log(
+            "Test 8 – Complete Treatment (Steam Declined):",
+            TreatmentLifecycle.completeTreatment("BK-003", false)
+        );
+
     </script>
 
 </body>

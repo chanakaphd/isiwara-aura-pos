@@ -1,0 +1,72 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Isiwara Aura - Steam Engine Test</title>
+</head>
+<body>
+
+    <h1>Isiwara Aura – Steam Engine Test</h1>
+    <p>Open Developer Tools (F12) and select Console.</p>
+
+    <script src="../assets/js/steam-engine.js"></script>
+
+    <script>
+        console.log("===== STEAM ENGINE TEST =====");
+
+        // Test 1: Allocate Group A to Steam Alpha
+        console.log(
+            "Test 1 – Group A:",
+            SteamEngine.allocateGroup(
+                "GROUP-A",
+                ["G001", "G002", "G003"],
+                "ALPHA"
+            )
+        );
+
+        // Test 2: Allocate Group B to Steam Beta
+        console.log(
+            "Test 2 – Group B:",
+            SteamEngine.allocateGroup(
+                "GROUP-B",
+                ["G004", "G005"],
+                "BETA"
+            )
+        );
+
+        // Test 3: Group C must wait
+        console.log(
+            "Test 3 – Group C:",
+            SteamEngine.allocateGroup(
+                "GROUP-C",
+                ["G006", "G007"]
+            )
+        );
+
+        // Test 4: Attempt to exceed capacity
+        console.log(
+            "Test 4 – Eight guests:",
+            SteamEngine.allocateGroup(
+                "GROUP-D",
+                ["G008", "G009", "G010", "G011",
+                 "G012", "G013", "G014", "G015"]
+            )
+        );
+
+        // Test 5: Display facility status
+        console.log(
+            "Test 5 – Facility Status:",
+            SteamEngine.facilities
+        );
+
+        // Test 6: Display waiting queue
+        console.log(
+            "Test 6 – Waiting Queue:",
+            SteamEngine.queue
+        );
+    </script>
+
+</body>
+</html>

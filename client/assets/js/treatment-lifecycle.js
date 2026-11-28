@@ -162,4 +162,51 @@ const TreatmentLifecycle = {
         };
     },
 
+    // Confirm treatment completion
+    completeTreatment(bookingId, steamRequired = true) {
+
+        const journey = this.journeys[bookingId];
+
+        if (!journey) {
+            return {
+                success: false,
+                message: "Journey not found."
+            };
+        }
+
+        if (journey.currentStatus !== this.STATUS.IN_TREATMENT) {
+            return {
+                success: false,
+                message: "Guest is not currently in treatment."
+            };
+        }
+
+        const nextStatus = steamRequired
+            ? this.STATUS.WAITING_STEAM
+            : this.STATUS.COMPLETED;
+
+        const result = this.updateJourney(
+            bookingId,
+            nextStatus
+        );
+
+        if (!result.success) {
+            return result;
+        }
+
+        journey.treatmentFinishedAt = result.journey.updatedAt;
+
+        return {
+            success: true,
+            message: "Treatment completion confirmed.",
+            nextStatus: nextStatus,
+            treatmentFinishedAt: journey.treatmentFinishedAt,
+            resourcesToRelease: [
+                "Treatment Room",
+                "Therapist"
+            ],
+            journey: journey
+        };
+    },
+
 };
